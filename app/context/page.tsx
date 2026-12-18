@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import ChronologySources from "@/app/components/ChronologySources"
-import { chronologyEvents, chronologyScope } from "@/app/data/chronology"
+import { chronologyEvents, chronologyScope, chronologySources, type ChronologySourceId } from "@/app/data/chronology"
 
 export const metadata: Metadata = {
   title: "Context",
@@ -108,9 +108,23 @@ const timelineAnchors = [
   },
 ]
 
+type ContextSource = { label: string; href: string }
+const shared = (...ids: ChronologySourceId[]): ContextSource[] => ids.map(id => chronologySources[id])
+const icc = { label: "ICC · Democratic Republic of the Congo situation", href: "https://www.icc-cpi.int/drc" }
+function ContextSources({ sources }: { sources: ContextSource[] }) {
+  return (
+    <ul aria-label="Sources for this section" className="mt-5 space-y-2 text-sm leading-6 text-slate-600">
+      {sources.map(source => (
+        <li key={source.href}><a href={source.href} className="rounded-sm underline underline-offset-4 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900">{source.label}</a></li>
+      ))}
+    </ul>
+  )
+}
+
 const leaders = [
   {
     country: "Rwanda",
+    sources: [...shared("rwandaMarch", "res2773", "june2025")],
     name: "Paul Kagame",
     role: "President of Rwanda",
     image: "/images/paul-kagame.jpg",
@@ -119,12 +133,13 @@ const leaders = [
     publicPosition:
       "Publicly, Kagame and the Rwandan government have denied supporting M23 and have framed Rwanda’s position as one of border security, self-defence, and the need to neutralize hostile armed groups near Rwanda’s frontier.",
     policyRole:
-      "His role in the conflict is therefore both strategic and diplomatic: Rwanda has remained active in regional talks while also rejecting international allegations that it has backed M23 militarily.",
+      "Rwanda has participated in regional talks and disputed allegations of military support for M23. In contrast, UN Security Council Resolution 2773 (2025) condemned M23’s offensive with RDF support and called for RDF withdrawal. It also condemned Congolese military support for the FDLR.",
     note:
       "This section focuses on documented public positions and state policy rather than unverified private comments.",
   },
   {
     country: "Democratic Republic of Congo",
+    sources: shared("res2773", "dec2025", "octReporting", "auOctober"),
     name: "Félix Tshisekedi",
     role: "President of the DRC",
     image: "/images/felix-tshisekedi2.jpg",
@@ -142,54 +157,64 @@ const leaders = [
 const accountability = [
   {
     title: "International Criminal Tribunal for Rwanda (ICTR)",
+    sources: [{ label: "UN · ICTR in brief", href: "https://unictr.irmct.org/en/tribunal" }],
     text:
       "The ICTR was established after the 1994 genocide and prosecuted senior figures responsible for genocide and related crimes. Its work helped shape international jurisprudence on genocide, incitement, and command responsibility.",
   },
   {
     title: "International Criminal Court (ICC) and the DRC",
+    sources: [icc],
     text:
       "The ICC has handled several landmark DRC-related cases, making the country central to the court’s early jurisprudence on war crimes and crimes against humanity.",
   },
   {
     title: "Thomas Lubanga",
+    sources: [icc, { label: "ICC · Lubanga case", href: "https://www.icc-cpi.int/drc/lubanga" }],
     text:
       "Thomas Lubanga became the first person convicted by the ICC. His case focused on the enlistment, conscription, and use of child soldiers in the DRC conflict.",
   },
   {
     title: "Bosco Ntaganda",
+    sources: [{ label: "ICC · Ntaganda case", href: "https://www.icc-cpi.int/drc/ntaganda" }],
     text:
       "Bosco Ntaganda was later convicted by the ICC of war crimes and crimes against humanity connected to atrocities in the DRC. His case is among the most significant accountability cases arising from the Congolese conflict.",
   },
   {
     title: "Sanctions as a legal and diplomatic tool",
+    sources: shared("feb2025", "march2026", "treasuryMarch"),
     text:
       "Beyond criminal prosecutions, governments have used sanctions to target individuals and entities accused of fueling the conflict. These measures are not criminal convictions, but they are an important part of the international response.",
   },
   {
     title: "Recent U.S. sanctions",
+    sources: shared("feb2025", "march2026", "kabila", "june2026", "minerals", "oct2026", "octReporting"),
     text:
       "U.S. sanctions expanded from James Kabarebe in February 2025 to the RDF and four officers in March 2026, Joseph Kabila in April, M23 and FDLR commanders and a minerals network in June, and Rwanda’s defence ministry and Zigama in October. The dated timeline above distinguishes the actions from their stated grounds and responses.",
   },
   {
     title: "UN reporting and evidentiary context",
+    sources: shared("res2773", "un2025"),
     text:
-      "UN expert reports and monitoring mechanisms continue to shape international understanding of the conflict. Their findings often inform diplomatic pressure, sanctions decisions, and policy debates even when they are not court judgments.",
+      "UN reporting and Security Council decisions provide evidence and policy context. Resolution 2773 addresses both RDF support for M23 and Congolese military support for the FDLR. A Security Council resolution is not a criminal judgment.",
   },
 ]
 
 const diplomacy = [
   {
     title: "United States mediation",
+    sources: shared("june2025", "dec2025", "juneTalks"),
     text:
       "Washington has hosted high-level engagement between Rwanda and the DRC. The governments signed a peace agreement on 27 June 2025, followed by presidential endorsement of the Washington framework on 4 December. Subsequent oversight meetings addressed implementation.",
   },
   {
     title: "March 2026 Washington meeting",
+    sources: shared("marchTalks"),
     text:
       "The 17–18 March 2026 talks produced announced commitments on disengagement, action against the FDLR and civilian protection. The announcement did not demonstrate that these measures had been fulfilled.",
   },
   {
     title: "Doha, regional and UN diplomacy",
+    sources: shared("july2025", "nov2025", "april2026", "aug2026", "auOctober"),
     text:
       "The separate Doha track brings together the DRC and AFC/M23. Its July and November 2025 agreements were followed by verification arrangements and a reported field mission in August 2026. African mediation and UN support continue alongside these negotiations.",
   },
@@ -612,6 +637,7 @@ export default function ContextPage() {
                   <p className="mt-4 text-sm leading-6 text-slate-500">
                     {leader.note}
                   </p>
+                  <ContextSources sources={leader.sources} />
                 </div>
               </article>
             ))}
@@ -642,6 +668,7 @@ export default function ContextPage() {
                   <p className="mt-3 text-base leading-7 text-slate-700">
                     {item.text}
                   </p>
+                  <ContextSources sources={item.sources} />
                 </div>
               ))}
             </div>
@@ -688,6 +715,7 @@ export default function ContextPage() {
                   <p className="mt-3 text-base leading-7 text-slate-700">
                     {item.text}
                   </p>
+                  <ContextSources sources={item.sources} />
                 </div>
               ))}
             </div>
