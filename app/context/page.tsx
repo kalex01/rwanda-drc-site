@@ -124,7 +124,7 @@ function ContextSources({ sources }: { sources: ContextSource[] }) {
 const leaders = [
   {
     country: "Rwanda",
-    sources: [...shared("rwandaMarch", "res2773", "june2025"), { label: "Rwanda · Letter to the UN, S/2026/774", href: "https://digitallibrary.un.org/record/4130311/files/S_2026_774-EN.pdf" }],
+    sources: [...shared("rwandaMarch", "res2773", "june2025")],
     name: "Paul Kagame",
     role: "President of Rwanda",
     image: "/images/paul-kagame.jpg",
@@ -169,7 +169,7 @@ const accountability = [
   },
   {
     title: "Thomas Lubanga",
-    sources: [icc, { label: "ICC · Lubanga and Ntaganda case records", href: "https://www.icc-cpi.int/cases?f%5B0%5D=state_of_%3A136" }],
+    sources: [icc, { label: "ICC · Lubanga case", href: "https://www.icc-cpi.int/drc/lubanga" }],
     text:
       "Thomas Lubanga became the first person convicted by the ICC. His case focused on the enlistment, conscription, and use of child soldiers in the DRC conflict.",
   },
